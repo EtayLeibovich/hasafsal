@@ -4,6 +4,8 @@
 substitution in Ligat Ha'Al over three seasons and asks one question: *did the team do better
 after the sub came on?* The data updates itself after every league match.
 
+**Live site: [hasafsal-eight.vercel.app](https://hasafsal-eight.vercel.app)**
+
 ![HaSafsal - the opening screen](docs/hero.png)
 
 ## Key finding

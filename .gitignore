@@ -10,3 +10,7 @@ __pycache__/
 # Agent scratch files (the lab script manages these)
 agents/current_idea.md
 agents/last_build.md
+
+# Vercel link for the live site (deployed from site/)
+.vercel/
+site/.vercel/

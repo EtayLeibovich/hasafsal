@@ -1,0 +1,12 @@
+# Raw data from 365Scores stays local and is never uploaded
+data/
+*.json
+site/data.js
+
+# Python environment
+.venv/
+__pycache__/
+
+# Agent scratch files (the lab script manages these)
+agents/current_idea.md
+agents/last_build.md

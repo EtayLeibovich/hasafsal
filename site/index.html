@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>הספסל · מעבדת החילופים של ליגת העל</title>
+  <meta name="claude:search" content="לוח נתונים בעברית על השפעת חילופים בליגת העל בכדורגל: האם הקבוצה שיפרה את מאזן השערים אחרי שהמחליף נכנס. כולל לוח חילופים בסגנון שלט הקוון הרביעי, דופק לפי דקה, טבלת שחקני ספסל, ניתוח לפי מצב משחק ועמדה ותזמון החילוף הראשון של כל מאמן. מתעדכן אוטומטית אחרי כל מחזור.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Karantina:wght@400;700&family=Assistant:wght@400;600;700;800&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- the pitch: masthead + headline finding + the 4th official's board -->
+  <header class="pitch band">
+    <svg class="lines" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <rect x="20" y="20" width="1160" height="560"/>
+      <line x1="600" y1="20" x2="600" y2="580"/>
+      <circle cx="600" cy="300" r="92"/>
+      <circle cx="600" cy="300" r="4" class="spot"/>
+      <rect x="20" y="150" width="170" height="300"/>
+      <rect x="20" y="225" width="60" height="150"/>
+      <path d="M190 245a70 70 0 0 1 0 110"/>
+      <rect x="1010" y="150" width="170" height="300"/>
+      <rect x="1120" y="225" width="60" height="150"/>
+      <path d="M1010 245a70 70 0 0 0 0 110"/>
+    </svg>
+
+    <div class="mast">
+      <div class="logo">הספסל</div>
+      <div class="mast-sub">מעבדת החילופים של ליגת העל</div>
+      <div class="stamp" id="updated"></div>
+    </div>
+
+    <div class="hero">
+      <div class="hero-copy">
+        <h1 id="heroLine">כמה חילופים באמת משנים משחק?</h1>
+        <p class="lede">לכל חילוף בדקנו מה קרה מהרגע שהמחליף עלה ועד השריקה: האם הקבוצה כבשה יותר משספגה. גם צמצום מ־0:3 ל־1:3 נספר כשיפור.</p>
+        <div class="facts">
+          <div><b id="tDirect">–</b><span>מהמחליפים כבשו או בישלו בעצמם</span></div>
+          <div><b id="tN">–</b><span>חילופים נבדקו</span></div>
+          <div><b id="tGames">–</b><span>משחקים</span></div>
+        </div>
+      </div>
+
+      <figure class="subboard" aria-label="תוצאות החילופים">
+        <div class="sb-face">
+          <div class="sb-row up"><span class="sb-k">▲ שיפרו</span><span class="sb-v"><span id="heroPct">–</span>%</span></div>
+          <div class="sb-row held"><span class="sb-k">● שמרו</span><span class="sb-v" id="tHeld">–</span></div>
+          <div class="sb-row down"><span class="sb-k">▼ הרעו</span><span class="sb-v" id="tWorse">–</span></div>
+        </div>
+        <div class="sb-handle" aria-hidden="true"></div>
+      </figure>
+    </div>
+  </header>
+
+  <!-- what the last automatic update brought in -->
+  <section class="round band" aria-labelledby="roundTitle">
+    <h2 id="roundTitle">המשחקים האחרונים שנכנסו לנתונים</h2>
+    <div class="scores scroll" id="recent"></div>
+  </section>
+
+  <nav class="filters" aria-label="סינון">
+    <label>עונה <select id="fSeason"></select></label>
+    <label>קבוצה <select id="fTeam"></select></label>
+    <label>מצב בזמן החילוף
+      <select id="fState">
+        <option value="">הכול</option>
+        <option value="trailing">בפיגור</option>
+        <option value="level">תיקו</option>
+        <option value="leading">ביתרון</option>
+      </select>
+    </label>
+    <label>עמדת המחליף <select id="fPos"></select></label>
+    <span class="filters-count" id="fCount"></span>
+  </nav>
+
+  <main>
+    <section class="band">
+      <div class="head">
+        <div>
+          <h2>הדופק של 90 הדקות</h2>
+          <p class="sub">כל עמודה היא דקה. למעלה: חילופים שאחריהם הקבוצה שיפרה את המאזן. למטה: חילופים שאחריהם הוא הורע. המחצית בולטת מעל הכול.</p>
+        </div>
+        <div class="legend">
+          <span><i class="sw sw-up"></i>שיפור</span>
+          <span><i class="sw sw-down"></i>הרעה</span>
+        </div>
+      </div>
+      <div class="chart" id="pulse"></div>
+    </section>
+
+    <section class="band alt" id="players">
+      <div class="head">
+        <div>
+          <h2>מי משנה משחקים כשהוא עולה מהספסל?</h2>
+          <p class="sub">הצלחה = חלק מהכניסות שאחריהן הקבוצה כבשה יותר משספגה. לחצו על שחקן כדי לראות כל כניסה שלו.</p>
+        </div>
+      </div>
+      <div class="controls">
+        <label>מינימום כניסות <input type="range" id="minApps" min="1" max="20" value="6"><output id="minAppsOut">6</output></label>
+        <label>מיון
+          <select id="sortBy">
+            <option value="rate">אחוז הצלחה</option>
+            <option value="netRate">נטו (שיפור פחות הרעה)</option>
+            <option value="net">מאזן שערים אחרי כניסה</option>
+            <option value="ga">שערים + בישולים</option>
+            <option value="rating">ציון ממוצע</option>
+            <option value="n">מספר כניסות</option>
+          </select>
+        </label>
+        <input type="search" id="playerSearch" placeholder="חיפוש שחקן…" aria-label="חיפוש שחקן">
+      </div>
+      <div class="board-wrap">
+        <table class="board">
+          <thead>
+            <tr>
+              <th class="num">#</th><th>שחקן</th><th class="num">כניסות</th>
+              <th class="bar-col">שיפור / שמירה / הרעה</th>
+              <th class="num">הצלחה</th><th class="num" title="אחוז שיפור פחות אחוז הרעה">נטו</th><th class="num" title="שערי הקבוצה פחות שערי היריבה אחרי הכניסה">מאזן</th>
+              <th class="num">ש+ב</th><th class="num">ציון</th>
+            </tr>
+          </thead>
+          <tbody id="boardBody"></tbody>
+        </table>
+      </div>
+      <button class="more" id="boardMore" type="button">הצג עוד</button>
+    </section>
+
+    <section class="band">
+      <div class="grid3">
+        <div class="panel">
+          <h2>באיזו דקה החילוף עובד?</h2>
+          <p class="sub">למעלה: אחוז השיפור. למטה: אחוז ההרעה. המספר הוא ה<strong>נטו</strong>: לחילוף מוקדם יש יותר זמן לשני הכיוונים, ולכן הנטו הוגן יותר.</p>
+          <div class="chart" id="byMinute"></div>
+          <button class="table-toggle" data-for="byMinute" type="button">הצג כטבלה</button>
+        </div>
+        <div class="panel">
+          <h2>מפגרים, בתיקו או מובילים?</h2>
+          <p class="sub">מה קרה עד הסיום, לפי התוצאה ברגע החילוף.</p>
+          <div class="chart" id="byState"></div>
+          <button class="table-toggle" data-for="byState" type="button">הצג כטבלה</button>
+        </div>
+        <div class="panel">
+          <h2>את מי מכניסים?</h2>
+          <p class="sub">התוצאה לפי עמדת השחקן שעלה.</p>
+          <div class="chart" id="byPos"></div>
+          <button class="table-toggle" data-for="byPos" type="button">הצג כטבלה</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="band alt">
+      <div class="head">
+        <div>
+          <h2>מתי כל מאמן קם מהספסל?</h2>
+          <p class="sub">הנקודה היא הדקה הממוצעת של החילוף הראשון, והפס הוא הטווח של מחצית המשחקים האמצעית. משמאל: אחוז ההצלחה של כל החילופים שלו.</p>
+        </div>
+      </div>
+      <div class="chart" id="coaches"></div>
+      <button class="table-toggle" data-for="coaches" type="button">הצג כטבלה</button>
+    </section>
+
+    <section class="band method">
+      <h2>איך מודדים "חילוף מוצלח"</h2>
+      <div class="method-grid">
+        <div>
+          <h3>ההגדרה</h3>
+          <p>לכל חילוף משווים את הפרש השערים של הקבוצה ברגע הכניסה להפרש בשריקת הסיום. אם הוא גדל, החילוף נספר כ<strong>שיפור</strong>, גם כשהקבוצה רק צמצמה מ־0:3 ל־1:3. אם לא השתנה זו <strong>שמירה</strong>, ואם קטן זו <strong>הרעה</strong>.</p>
+          <p><strong>נטו</strong> = אחוז השיפור פחות אחוז ההרעה. כשמשווים בין דקות שונות זה המדד ההוגן.</p>
+        </div>
+        <div>
+          <h3>מה זה לא אומר</h3>
+          <p>זה מתאם, לא סיבתיות: כמה חילופים באותו משחק חולקים את אותה תוצאה, וגם השחקנים שכבר על המגרש משפיעים. לחילופים בדקות האחרונות יש מעט זמן לשנות משהו. כשמספר הכניסות קטן, אחוזים קיצוניים הם בעיקר רעש.</p>
+        </div>
+        <div>
+          <h3>הנתונים</h3>
+          <p id="methodData">–</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="band foot">
+    <span class="logo small">הספסל</span>
+    <span>פרויקט נתונים עצמאי · נתוני אירועים מ־365Scores לשימוש לימודי · מתעדכן אוטומטית אחרי כל מחזור</span>
+  </footer>
+
+  <div class="tooltip" id="tip" role="tooltip"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -11,6 +11,8 @@
 param([Parameter(Position = 0)][string]$Cmd = "status", [Parameter(Position = 1)][string]$Note = "")
 
 $ErrorActionPreference = "Stop"
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8   # claude prints UTF-8 Hebrew
+$OutputEncoding = [System.Text.Encoding]::UTF8
 $Main = Split-Path -Parent $PSScriptRoot
 $Lab = Join-Path $env:USERPROFILE "football-subs-lab"      # outside OneDrive on purpose
 $Py = Join-Path $Main ".venv\Scripts\python.exe"
